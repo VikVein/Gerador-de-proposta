@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de Propostas Solares</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32x32.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="header-conteudo">
+            <div class="header-branding">
+                <img src="{{ url_for('static', filename='img/Logo Fereira e Souza SVG.svg') }}" alt="Logo Ferreira e Souza" class="logo-empresa">
+                <div class="header-textos">
+                    <span class="tagline">Sistema Solar - Energia inteligente para o seu cliente</span>
+                    <h1>Gerador de Propostas Solares</h1>
+                    <p>Automatize suas propostas comerciais com um visual profissional nas cores da empresa.</p>
+                </div>
+            </div>
+            <button type="button" id="toggleTema" class="toggle-tema" aria-pressed="false">🌙 Modo escuro</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="painel">
+            <form action="/gerar" method="POST" class="formulario" id="formProposta">
+                <div class="form-header">
+                    <h2>Dados da Proposta</h2>
+                    <p>Preencha os campos obrigatórios para gerar o PDF personalizado.</p>
+                </div>
+
+                <div class="grid-campos">
+                    <div class="campo">
+                        <label for="consultor">Consultor responsável</label>
+                        <input type="text" id="consultor" name="consultor" data-preview="consultor" placeholder="Nome do consultor">
+                    </div>
+
+                    <div class="campo">
+                        <label for="cliente">Cliente</label>
+                        <input type="text" id="cliente" name="cliente" required data-preview="cliente" placeholder="Nome do cliente">
+                    </div>
+
+                    <div class="campo">
+                        <label for="localidade">Localidade</label>
+                        <input type="text" id="localidade" name="localidade" required data-preview="localidade" placeholder="Cidade - Estado">
+                    </div>
+
+                    <div class="campo">
+                        <label for="potencia_sistema">Potência do Sistema (KWp)</label>
+                        <input type="text" id="potencia_sistema" name="potencia_sistema" inputmode="decimal" required data-preview="potencia_sistema" data-decimais="1" placeholder="Ex.: 7.2">
+                    </div>
+
+                    <div class="campo">
+                        <label for="geracao_estimada">Geração Estimada (kWh/mês)</label>
+                        <input type="text" id="geracao_estimada" name="geracao_estimada" data-preview="geracao_estimada" placeholder="Ex.: 920">
+                    </div>
+
+                    <div class="campo">
+                        <label for="quantidade_placas">Quantidade de Placas</label>
+                        <input type="number" id="quantidade_placas" name="quantidade_placas" data-preview="quantidade_placas" placeholder="Total de módulos">
+                    </div>
+
+                    <div class="campo">
+                        <label for="qtd_inversor">Qtd. Inversor</label>
+                        <input type="number" id="qtd_inversor" name="qtd_inversor" data-preview="qtd_inversor" placeholder="Número de inversores">
+                    </div>
+
+                    <div class="campo">
+                        <label for="marca_inversor">Marca do Inversor</label>
+                        <input type="text" id="marca_inversor" name="marca_inversor" data-preview="marca_inversor" placeholder="Ex.: Fronius">
+                    </div>
+
+                    <div class="campo">
+                        <label for="potencia_inversor">Potência do Inversor (kW)</label>
+                        <input type="text" id="potencia_inversor" name="potencia_inversor" inputmode="decimal" data-preview="potencia_inversor" data-decimais="1" placeholder="Ex.: 6.0">
+                    </div>
+
+                    <div class="campo campo-span-2">
+                        <label for="valor_total">Valor Total (R$)</label>
+                        <input type="text" id="valor_total" name="valor_total" data-preview="valor_total" placeholder="Ex.: 35.900,00">
+                    </div>
+                </div>
+
+                <div class="acoes-formulario">
+                    <button type="button" class="botao botao-primario" id="btnGerar">⚡ Gerar pré-visualização</button>
+                    <button type="button" class="botao botao-secundario" id="btnBaixar">⬇️ Baixar PDF</button>
+                </div>
+            </form>
+
+            <section class="previa" id="previa" aria-live="polite" hidden>
+                <div class="previa-cabecalho">
+                    <h2>Pré-visualização rápida</h2>
+                    <p>Revise os dados antes de baixar a proposta final.</p>
+                </div>
+                <dl class="previa-lista">
+                    <div>
+                        <dt>Consultor</dt>
+                        <dd id="prev-consultor">—</dd>
+                    </div>
+                    <div>
+                        <dt>Cliente</dt>
+                        <dd id="prev-cliente">—</dd>
+                    </div>
+                    <div>
+                        <dt>Localidade</dt>
+                        <dd id="prev-localidade">—</dd>
+                    </div>
+                    <div>
+                        <dt>Potência do Sistema</dt>
+                        <dd id="prev-potencia_sistema">—</dd>
+                    </div>
+                    <div>
+                        <dt>Geração Estimada</dt>
+                        <dd id="prev-geracao_estimada">—</dd>
+                    </div>
+                    <div>
+                        <dt>Quantidade de Placas</dt>
+                        <dd id="prev-quantidade_placas">—</dd>
+                    </div>
+                    <div>
+                        <dt>Qtd. Inversor</dt>
+                        <dd id="prev-qtd_inversor">—</dd>
+                    </div>
+                    <div>
+                        <dt>Marca do Inversor</dt>
+                        <dd id="prev-marca_inversor">—</dd>
+                    </div>
+                    <div>
+                        <dt>Potência do Inversor</dt>
+                        <dd id="prev-potencia_inversor">—</dd>
+                    </div>
+                    <div class="previa-destaque">
+                        <dt>Valor Total</dt>
+                        <dd id="prev-valor_total">—</dd>
+                    </div>
+                </dl>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-conteudo">
+            <p>© 2025 Sistema Solar | Desenvolvido para equipe de vendas</p>
+            <div class="footer-brand" aria-label="Desenvolvido por Novatra">
+                <span class="footer-brand-label">Desenvolvido por</span>
+                <span class="footer-brand-icon" aria-hidden="true">N</span>
+                <span class="footer-brand-name">Novatra</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const body = document.body;
+        const toggleTema = document.getElementById('toggleTema');
+        const form = document.getElementById('formProposta');
+        const btnGerar = document.getElementById('btnGerar');
+        const btnBaixar = document.getElementById('btnBaixar');
+        const previa = document.getElementById('previa');
+        const valorTotalInput = document.getElementById('valor_total');
+        const potenciaSistemaInput = document.getElementById('potencia_sistema');
+        const potenciaInversorInput = document.getElementById('potencia_inversor');
+        const localidadeInput = document.getElementById('localidade');
+
+        const atualizarBotaoTema = () => {
+            const escuro = body.dataset.theme === 'dark';
+            toggleTema.textContent = escuro ? '☀️ Modo claro' : '🌙 Modo escuro';
+            toggleTema.setAttribute('aria-pressed', escuro);
+        };
+
+        const atualizarPrevia = () => {
+            const campos = form.querySelectorAll('[data-preview]');
+            campos.forEach((input) => {
+                const alvo = document.getElementById(`prev-${input.dataset.preview}`);
+                if (alvo) {
+                    if (input.value) {
+                        let texto = input.value;
+                        if (input.dataset.preview === 'potencia_sistema') {
+                            texto = `${texto} KWp`;
+                        }
+                        alvo.textContent = texto;
+                    } else {
+                        alvo.textContent = '—';
+                    }
+                }
+            });
+            previa.hidden = false;
+            previa.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        const atualizarPreviaSeVisivel = () => {
+            if (!previa.hidden) {
+                atualizarPrevia();
+            }
+        };
+
+        const formatarMoeda = (valor) => {
+            const digitos = valor.replace(/\D/g, '');
+            if (!digitos) {
+                return '';
+            }
+            const numero = Number(digitos) / 100;
+            return numero.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const tratarEntradaMoeda = (event) => {
+            const { target } = event;
+            const valorFormatado = formatarMoeda(target.value);
+            target.value = valorFormatado;
+            if (document.activeElement === target) {
+                requestAnimationFrame(() => {
+                    const tamanho = target.value.length;
+                    target.setSelectionRange(tamanho, tamanho);
+                });
+            }
+            atualizarPreviaSeVisivel();
+        };
+
+        const obterDecimalPadrao = (casasDecimais) => `0.${'0'.repeat(casasDecimais)}`;
+
+        const formatarDecimalLimitado = (valor, casasDecimais = 1, usarPadraoQuandoVazio = false) => {
+            const padrao = obterDecimalPadrao(casasDecimais);
+            if (!valor) {
+                return usarPadraoQuandoVazio ? padrao : '';
+            }
+
+            const maximoDigitos = casasDecimais + 1;
+            const digitos = valor.replace(/\D/g, '').slice(-maximoDigitos);
+            if (!digitos) {
+                return usarPadraoQuandoVazio ? padrao : '';
+            }
+
+            const preenchido = digitos.padStart(maximoDigitos, '0');
+            const inteiro = preenchido.slice(0, preenchido.length - casasDecimais);
+            const decimal = preenchido.slice(-casasDecimais);
+            const inteiroNormalizado = String(Number(inteiro));
+            return `${inteiroNormalizado}.${decimal}`;
+        };
+
+        const tratarEntradaDecimalProgressivo = (event) => {
+            const { target } = event;
+            const casasDecimais = Number(target.dataset.decimais ?? '2');
+            const valorFormatado = formatarDecimalLimitado(target.value, casasDecimais);
+            target.value = valorFormatado;
+
+            if (document.activeElement === target) {
+                requestAnimationFrame(() => {
+                    const tamanho = target.value.length;
+                    target.setSelectionRange(tamanho, tamanho);
+                });
+            }
+
+            atualizarPreviaSeVisivel();
+        };
+
+        const tratarSaidaDecimalProgressivo = (event) => {
+            const { target } = event;
+            const casasDecimais = Number(target.dataset.decimais ?? '2');
+            const valorFormatado = formatarDecimalLimitado(target.value, casasDecimais);
+            target.value = valorFormatado;
+            atualizarPreviaSeVisivel();
+        };
+
+        const mapaMunicipios = new Map();
+        const normalizarTexto = (texto) => {
+            if (!texto) {
+                return '';
+            }
+            let resultado = texto;
+            if (typeof resultado.normalize === 'function') {
+                resultado = resultado.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            }
+            return resultado.toLowerCase();
+        };
+
+        const separadorLocalidade = ' - ';
+
+        const separarLocalidade = (valor) => {
+            if (!valor) {
+                return ['', ''];
+            }
+            const normalizado = valor.replace(/\//g, '-');
+            const partes = normalizado.split('-');
+            if (partes.length === 1) {
+                return [partes[0].trim(), ''];
+            }
+            const cidade = partes.slice(0, -1).join('-').trim();
+            const estado = partes[partes.length - 1].trim();
+            return [cidade, estado];
+        };
+
+        const formatarLocalidade = (cidade, estado) => {
+            const cidadeNormalizada = (cidade ?? '').replace(/\s+/g, ' ').trim();
+            if (!cidadeNormalizada) {
+                return '';
+            }
+            const estadoNormalizado = (estado ?? '').trim();
+            if (!estadoNormalizado) {
+                return `${cidadeNormalizada}${separadorLocalidade}`;
+            }
+            return `${cidadeNormalizada}${separadorLocalidade}${estadoNormalizado}`;
+        };
+
+        const preencherEstadoAutomatico = () => {
+            const valorAtual = localidadeInput.value.trim();
+            if (!valorAtual) {
+                return;
+            }
+
+            const [cidade, estadoInformado] = separarLocalidade(valorAtual);
+
+            if (!cidade) {
+                return;
+            }
+
+            const chaveCidade = normalizarTexto(cidade);
+            const estadoEncontrado = mapaMunicipios.get(chaveCidade);
+
+            if (estadoEncontrado) {
+                localidadeInput.value = formatarLocalidade(cidade, estadoEncontrado);
+            } else if (!estadoInformado) {
+                localidadeInput.value = formatarLocalidade(cidade, '');
+            } else {
+                localidadeInput.value = formatarLocalidade(cidade, estadoInformado.toUpperCase().slice(0, 2));
+            }
+
+            atualizarPreviaSeVisivel();
+        };
+
+        const tratarDigitacaoLocalidade = (event) => {
+            const valorNormalizado = event.target.value.replace(/\//g, '-');
+            const valorTrimado = valorNormalizado.trim();
+
+            if (!valorNormalizado.includes('-')) {
+                if (valorTrimado && mapaMunicipios.size) {
+                    const estadoDetectado = mapaMunicipios.get(normalizarTexto(valorTrimado));
+                    if (estadoDetectado) {
+                        event.target.value = formatarLocalidade(valorTrimado, estadoDetectado);
+                        atualizarPreviaSeVisivel();
+                    }
+                }
+                return;
+            }
+
+            const [cidade, estadoParte] = separarLocalidade(valorNormalizado);
+            const cidadeFormatada = cidade.replace(/\s+/g, ' ').trimStart();
+            const estadoFormatado = estadoParte.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+
+            if (!estadoParte) {
+                event.target.value = formatarLocalidade(cidadeFormatada.trim(), '');
+            } else {
+                event.target.value = formatarLocalidade(cidadeFormatada.trim(), estadoFormatado);
+            }
+            atualizarPreviaSeVisivel();
+        };
+
+        const carregarMunicipios = async () => {
+            try {
+                const resposta = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome');
+                if (!resposta.ok) {
+                    return;
+                }
+                const dados = await resposta.json();
+                dados.forEach((municipio) => {
+                    const cidade = normalizarTexto(municipio.nome);
+                    const estado = municipio.microrregiao?.mesorregiao?.UF?.sigla;
+                    if (cidade && estado) {
+                        mapaMunicipios.set(cidade, estado);
+                    }
+                });
+                preencherEstadoAutomatico();
+            } catch (erro) {
+                console.warn('Não foi possível carregar os municípios do IBGE.', erro);
+            }
+        };
+
+        const temaSalvo = localStorage.getItem('tema-preferido');
+        if (temaSalvo) {
+            body.dataset.theme = temaSalvo;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            body.dataset.theme = 'dark';
+        }
+        atualizarBotaoTema();
+
+        toggleTema.addEventListener('click', () => {
+            const novoTema = body.dataset.theme === 'dark' ? 'light' : 'dark';
+            body.dataset.theme = novoTema;
+            localStorage.setItem('tema-preferido', novoTema);
+            atualizarBotaoTema();
+        });
+
+        btnGerar.addEventListener('click', () => {
+            form.reportValidity();
+            if (form.checkValidity()) {
+                atualizarPrevia();
+            }
+        });
+
+        btnBaixar.addEventListener('click', () => {
+            form.requestSubmit();
+        });
+
+        valorTotalInput.addEventListener('input', tratarEntradaMoeda);
+        valorTotalInput.addEventListener('blur', tratarEntradaMoeda);
+
+        [potenciaSistemaInput, potenciaInversorInput].forEach((input) => {
+            input.addEventListener('input', tratarEntradaDecimalProgressivo);
+            input.addEventListener('blur', tratarSaidaDecimalProgressivo);
+
+            if (input.value) {
+                input.value = formatarDecimalLimitado(
+                    input.value,
+                    Number(input.dataset.decimais ?? '2'),
+                    true,
+                );
+            }
+        });
+
+        localidadeInput.addEventListener('input', tratarDigitacaoLocalidade);
+        localidadeInput.addEventListener('blur', preencherEstadoAutomatico);
+        localidadeInput.addEventListener('change', preencherEstadoAutomatico);
+
+        carregarMunicipios();
+    </script>
+</body>
+</html>

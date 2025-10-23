@@ -1,0 +1,32 @@
+{
+  "offset": {
+    "x_mm": 0,
+    "y_mm": 0
+  },
+  "text": {
+    "geracao_estimada": {
+      "pg": 2,
+      "x": 255.0,
+      "y": 616.25,
+      "w": 200.0,
+      "h": 16.0,
+      "align": "left",
+      "font": "Montserrat",
+      "size": 17.9,
+      "color": "#000000",
+      "preview": "920"
+    },
+    "equipamentos": {
+      "pg": 2,
+      "x": 222.5,
+      "y": 595.25,
+      "w": 200.0,
+      "h": 16.0,
+      "align": "left",
+      "font": "Montserrat",
+      "size": 17.9,
+      "color": "#000000",
+      "preview": "6 Placas"
+    }
+  }
+}
